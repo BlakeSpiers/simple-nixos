@@ -28,6 +28,16 @@
 
   nixpkgs.config.allowUnfree = true;
 
+  # Larger mouse cursor (default is 24, which is tiny on the 4K monitor).
+  # Applies to Sway (seat xcursor_theme), GTK apps, and XCURSOR_SIZE.
+  home.pointerCursor = {
+    name = "Adwaita";
+    package = pkgs.adwaita-icon-theme;
+    size = 32;
+    gtk.enable = true;
+    sway.enable = true;
+  };
+
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = with pkgs; [
