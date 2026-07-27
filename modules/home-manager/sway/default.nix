@@ -2,22 +2,15 @@
   let
     # swaymsg -t get_outputs
 
-    # DP-2: 4K monitor (3840x2160) at 1.5x scale
-    dp2 = {
+    # DP-1: 4K monitor (3840x2160) at 1.5x scale
+    dp1 = {
       width = 3840;
       height = 2160;
       scale = 1.5;
     };
 
-    # HDMI-A-2: 2K? T.V. (2560x1440) at 1.5x scale
-    hdmiA2 = {
-      width = 2560;
-      height = 1440;
-      scale = 1.5;
-    };
-
     # HDMI-A-1: 1080p monitor (1920x1080) at 1.0x scale
-    hdmiA1 = {
+    mon1080p = {
       width = 1920;
       height = 1080;
       scale = 1.0;
@@ -43,9 +36,9 @@
     };
 
     # Use the function
-    posDP2 = "0 0"; # Primary at top-left
-    posA1Result = centerAlign dp2 hdmiA1;
-    posA1 = "${builtins.toString posA1Result.x} ${builtins.toString posA1Result.y}";
+    posDP1 = "0 0"; # Primary at top-left
+    posMonResult = centerAlign dp1 mon1080p;
+    posMon = "${builtins.toString posMonResult.x} ${builtins.toString posMonResult.y}";
   in {
 
   home.packages = with pkgs; [
@@ -98,28 +91,23 @@
 
       output = {
         # Primary display
-        DP-2 = {
-          scale = builtins.toString dp2.scale;
-          pos = posDP2;
+        DP-1 = {
+          scale = builtins.toString dp1.scale;
+          pos = posDP1;
         };
 
-        # Mirror of DP-2
-        HDMI-A-2 = {
-          scale = builtins.toString hdmiA2.scale;
-          pos = posDP2;
-        };
-
+        # 1080p secondary monitor
         HDMI-A-1 = {
-          scale = builtins.toString hdmiA1.scale;
-          pos = posA1;
+          scale = builtins.toString mon1080p.scale;
+          pos = posMon;
           # pos = "2560 0"; # 3840/1.5
         };
       };
 
       workspaceOutputAssign = [
-        { workspace = "1"; output = "DP-2"; }
-        { workspace = "2"; output = "DP-2"; }
-        { workspace = "3"; output = "DP-2"; }
+        { workspace = "1"; output = "DP-1"; }
+        { workspace = "2"; output = "DP-1"; }
+        { workspace = "3"; output = "DP-1"; }
         { workspace = "4"; output = "HDMI-A-1"; }
         { workspace = "5"; output = "HDMI-A-1"; }
         { workspace = "6"; output = "HDMI-A-1"; }
