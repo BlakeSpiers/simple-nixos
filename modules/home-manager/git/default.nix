@@ -7,5 +7,8 @@
       core.editor = "nvim";
       init.defaultBranch = "main";
     };
+    extraConfig = {
+      push.autoSetupRemote = true;
+    };
   };
 }
