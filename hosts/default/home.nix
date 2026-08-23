@@ -31,6 +31,7 @@
   # Larger mouse cursor (default is 24, which is tiny on the 4K monitor).
   # Applies to Sway (seat xcursor_theme), GTK apps, and XCURSOR_SIZE.
   home.pointerCursor = {
+    enable = true;
     name = "Adwaita";
     package = pkgs.adwaita-icon-theme;
     size = 32;
