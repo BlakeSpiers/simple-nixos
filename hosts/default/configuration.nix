@@ -99,6 +99,14 @@
 
   # nix.settings.auto-optimise-store = true;
 
+  # Automatic garbage collection via nh (don't also enable nix.gc above)
+  programs.nh = {
+    enable = true;
+    clean.enable = true;
+    clean.extraArgs = "--keep 3 --keep-since 7d";
+    flake = "/home/blake/repos/simple-nixos";
+  };
+
   # Requirement for Sway
   security.polkit.enable = true;
 
