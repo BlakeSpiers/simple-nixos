@@ -64,6 +64,8 @@
     chromium
     vscode
     claude-code
+    herdr-desktop # Herdr GUI (agent/terminal manager); bundles herdr-core
+    herdr-core # puts `hc`/`herdr-core` on PATH; the mobile app runs them over SSH
     obsidian
     # gemini-cli
     # shopify-cli

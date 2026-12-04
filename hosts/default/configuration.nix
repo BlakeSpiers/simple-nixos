@@ -32,6 +32,14 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  # Tailscale VPN; SSH is reachable only over the tailnet (for the herdr mobile app)
+  services.tailscale.enable = true;
+  services.openssh = {
+    enable = true;
+    openFirewall = false; # don't expose port 22 on the LAN
+  };
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
   # Set your time zone.
   time.timeZone = "Australia/Sydney";
 
