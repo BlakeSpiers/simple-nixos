@@ -78,13 +78,14 @@
 
       # Discover references with `swaymsg -t get_tree | grep -i appName` and use `app_id` or `class`
       assigns = {
-        "1" = [{ app_id = "^code$"; }];
+        "1" = [{ app_id = "^code$"; } { app_id = "^herdr"; }];
         "4" = [{ app_id = "^firefox$"; }];
       };
 
       startup = [
         {command = "code";}
         {command = "firefox";}
+        {command = "herdr-app";}
         {command = "swayidle -w"; always = true;}
         {command = "rm -f ~/.wobpipe && mkfifo ~/.wobpipe && tail -f ~/.wobpipe | wob &";}
       ];
