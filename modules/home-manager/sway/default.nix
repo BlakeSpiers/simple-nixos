@@ -39,6 +39,17 @@
     posDP1 = "0 0"; # Primary at top-left
     posMonResult = centerAlign dp1 mon1080p;
     posMon = "${builtins.toString posMonResult.x} ${builtins.toString posMonResult.y}";
+
+    # Drag a region: saves it to ~/Pictures and copies the image to the clipboard
+    # (paste into Claude Code with Ctrl+V). Esc cancels without saving anything.
+    screenshotRegion = pkgs.writeShellScript "screenshot-region" ''
+      set -eu
+      geometry=$(${pkgs.slurp}/bin/slurp) || exit 0
+      mkdir -p "$HOME/Pictures"
+      file="$HOME/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png"
+      ${pkgs.grim}/bin/grim -g "$geometry" "$file"
+      ${pkgs.wl-clipboard}/bin/wl-copy --type image/png < "$file"
+    '';
   in {
 
   home.packages = with pkgs; [
@@ -133,9 +144,9 @@
       bindsym XF86AudioPrev  exec playerctl previous
       # Screenshots
       bindsym Print exec grim ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
-      bindsym Shift+Print exec grim -g "$(slurp)" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
+      bindsym Shift+Print exec ${screenshotRegion}
       # Logitech fn+F8 screenshot key sends Super+Shift+S
-      bindsym Mod4+Shift+s exec grim -g "$(slurp)" ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
+      bindsym Mod4+Shift+s exec ${screenshotRegion}
       # File manager
       bindsym Mod4+Shift+f exec thunar
     '';
