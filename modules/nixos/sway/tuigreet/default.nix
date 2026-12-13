@@ -6,6 +6,12 @@ in
 {
   fonts.packages = [ pkgs.fira-code ];
 
+  # tuigreet runs on the kernel console, where swayidle can't reach it. Use the
+  # kernel's own console blanking instead: after 15s without keyboard input the
+  # console blanks, and through nvidia-drm's fbdev that powers the displays off.
+  # A keypress wakes them. Sway's VT is in graphics mode, so this doesn't touch it.
+  boot.kernelParams = [ "consoleblank=15" ];
+
   services.kmscon = {
     enable = true;
     config = {
