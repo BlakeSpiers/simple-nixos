@@ -81,6 +81,35 @@
     show-failed-attempts
   '';
 
+  # Lock after 10 minutes without input. While locked, power the displays off after
+  # 15s without input; any input powers them back on.
+  # Runs as a systemd user service tied to the sway session.
+  services.swayidle = {
+    enable = true;
+    timeouts = [
+      {
+        # Manual lock: the idle clock restarts with the keypress that locked
+        timeout = 15;
+        command = "if ${pkgs.procps}/bin/pgrep -x swaylock; then ${pkgs.sway}/bin/swaymsg 'output * power off'; fi";
+        resumeCommand = "${pkgs.sway}/bin/swaymsg 'output * power on'";
+      }
+      {
+        timeout = 600;
+        command = "${pkgs.swaylock}/bin/swaylock -f";
+      }
+      {
+        # Auto lock: no input arrives after it, so the 15s timer above has already
+        # fired and won't fire again. Power off 15s after the auto lock instead.
+        timeout = 615;
+        command = "${pkgs.sway}/bin/swaymsg 'output * power off'";
+        resumeCommand = "${pkgs.sway}/bin/swaymsg 'output * power on'";
+      }
+    ];
+    # Lock before suspending so the machine wakes up locked
+    # (-w in extraArgs makes swayidle wait for the lock before sleep proceeds)
+    events.before-sleep = "${pkgs.swaylock}/bin/swaylock -f";
+  };
+
   wayland.windowManager.sway = {
     enable = true;
     config = rec {
@@ -97,7 +126,6 @@
         {command = "code";}
         {command = "firefox";}
         {command = "herdr-app";}
-        {command = "swayidle -w"; always = true;}
         {command = "rm -f ~/.wobpipe && mkfifo ~/.wobpipe && tail -f ~/.wobpipe | wob &";}
       ];
 
