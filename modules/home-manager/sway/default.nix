@@ -110,6 +110,11 @@
     events.before-sleep = "${pkgs.swaylock}/bin/swaylock -f";
   };
 
+  # Bluetooth tray applet (needs services.blueman at system level, see
+  # modules/nixos/connectivity). Sway doesn't run XDG autostart, so start it here.
+  services.blueman-applet.enable = true;
+  systemd.user.services.blueman-applet.Unit.After = [ "waybar.service" ];
+
   wayland.windowManager.sway = {
     enable = true;
     config = rec {
@@ -121,6 +126,9 @@
         "1" = [{ app_id = "^code$"; } { app_id = "^herdr"; }];
         "4" = [{ app_id = "^firefox$"; }];
       };
+
+      # No swaybar: Waybar (modules/home-manager/waybar) is the bar, started by systemd.
+      bars = [ ];
 
       startup = [
         {command = "code";}

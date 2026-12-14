@@ -24,6 +24,10 @@
 
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
+  # Let gdk-pixbuf load SVGs. swaybar renders tray icons with it, and many applets
+  # (e.g. blueman) ship SVG icons; without this they show as a broken-image face.
+  programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
+
   xdg.portal = {
     enable = true;
     wlr.enable = true;
