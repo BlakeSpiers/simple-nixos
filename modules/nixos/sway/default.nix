@@ -3,8 +3,8 @@
 {
   imports = [
     # ./gtkgreet
-    # ./regreet
-    ./tuigreet
+    ./regreet
+    # ./tuigreet
   ];
 
   programs.sway = {

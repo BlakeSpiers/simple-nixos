@@ -45,6 +45,10 @@
     # NVIDIA + wlroots. Disable them. You can try removing this after driver
     # updates to see if the issue has been fixed upstream.
     WLR_NO_HARDWARE_CURSORS = "1";
+
+    # Same as `sway --unsupported-gpu`. Login managers start the session from
+    # sway.desktop (plain `sway`), so the flag has to come from the environment.
+    SWAY_UNSUPPORTED_GPU = "1";
   };
 
   # Enables DRM kernel mode setting at boot — critical for Wayland.

@@ -1,37 +1,65 @@
-{ pkgs, ... }:
+# Graphical login: greetd starts a minimal Sway session as the `greeter` user,
+# which runs ReGreet. Unlike a text-console greeter, Sway applies per-monitor
+# scaling, so the 4K gets the same 1.5x scale as the desktop session.
+#
+# Monitor fallback: the greeter opens on workspace 1, which prefers DP-1 (4K)
+# and falls back to HDMI-A-1 when DP-1 isn't connected. If the 4K is unplugged
+# while the greeter is up, Sway moves the workspace to the remaining monitor.
+{ config, lib, pkgs, ... }:
 
+let
+  sway = config.programs.sway.package;
+  swayCmd = "${sway}/bin/sway" + lib.optionalString (builtins.elem "nvidia" config.services.xserver.videoDrivers) " --unsupported-gpu";
+
+  greeterSwayConfig = pkgs.writeText "greeter-sway-config" ''
+    # Match the desktop session's 4K scaling (modules/home-manager/sway)
+    output DP-1 scale 1.5
+    output * bg #101014 solid_color
+
+    # Prefer the 4K; use the 1080p when it's absent
+    workspace 1 output DP-1 HDMI-A-1
+
+    default_border none
+    seat * hide_cursor 5000
+
+    # Power displays off after 15s without input; any input wakes them
+    exec ${pkgs.swayidle}/bin/swayidle -w \
+      timeout 15 '${sway}/bin/swaymsg "output * power off"' \
+      resume '${sway}/bin/swaymsg "output * power on"'
+
+    # Focus workspace 1 first so ReGreet opens there, then end the greeter
+    # session once ReGreet exits (after a successful login)
+    exec "${sway}/bin/swaymsg workspace 1; ${lib.getExe config.services.displayManager.regreet.package}; ${sway}/bin/swaymsg exit"
+  '';
+in
 {
-  services.greetd = {
+  services.displayManager.regreet = {
     enable = true;
     settings = {
-      # default greeter session: run ReGreet, then Sway
-      default_session = {
-        # This command should run ReGreet, then start Sway
-        command = lib.mkForce ''
-          ${pkgs.regreet}/bin/regreet; \
-          ${pkgs.sway}/bin/sway
-        '';
-        # optionally user for greeter or default session
-        user = "greeter";
+      GTK.application_prefer_dark_theme = true;
+      appearance.greeting_msg = "Welcome back";
+      widget.clock = {
+        format = "%a %d %b  %H:%M";
+        resolution = "1s";
       };
-      # optional: autologin / initial_session if desired
-      # initial_session = { command = "${pkgs.sway}/bin/sway"; user = "youruser"; };
     };
   };
 
-  programs.regreet = {
+  # Run ReGreet inside Sway rather than the module's default (cage), so the
+  # outputs get Sway's per-monitor scaling and the fallback described above
+  services.greetd.settings.default_session = {
+    command = lib.mkForce "${pkgs.dbus}/bin/dbus-run-session ${swayCmd} --config ${greeterSwayConfig}";
+    user = "greeter";
+  };
+
+  # Text consoles (Ctrl+Alt+F2 etc.) use kmscon instead of the kernel console:
+  # nicer fonts, and a way in if the graphical greeter ever fails
+  fonts.packages = [ pkgs.fira-code ];
+  services.kmscon = {
     enable = true;
-    # optional theming / CSS etc
-    extraCss = '' 
-      /* custom CSS rules */
-    '';
-    # optional ReGreet settings (regreet.toml contents)
-    settings = {
-      # e.g. theme = "Adwaita";
-      # background = "/path/to/image.png";
-      # etc. See ReGreet sample for all options :contentReference[oaicite:3]{index=3}
+    config = {
+      hwaccel = true;
+      font-name = "Fira Code";
     };
-    # optional: extra args to cage if using cage wrapper
-    cageArgs = [ "-s" ];  # example if you want VT switching etc :contentReference[oaicite:4]{index=4}
   };
 }
