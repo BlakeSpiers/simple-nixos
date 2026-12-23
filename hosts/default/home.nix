@@ -7,6 +7,7 @@
     ../../modules/home-manager/waybar
     ../../modules/home-manager/direnv
     ../../modules/home-manager/alacritty
+    ../../modules/home-manager/t3code # T3 Code desktop, from upstream's AppImage
   ];
 
   # Home Manager needs a bit of information about you and the paths it should

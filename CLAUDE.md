@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 ./rebuild.sh                # Rebuild and switch to current config
-./update.sh                 # Update flake inputs then rebuild
+./update.sh                 # Bump T3 Code, update flake inputs, then rebuild
+./update-t3code.sh          # Point T3 Code at its latest stable release
 ./cleanup.sh                # Remove old generations (keeps 3)
 ```
 
@@ -43,6 +44,7 @@ This is a NixOS flake configuration for a single host (`home-desktop`, x86_64-li
 | `modules/home-manager/sway/` | Sway user config: multi-monitor layout, keybindings, startup apps, GTK theme |
 | `modules/home-manager/git/` | Git user/email config |
 | `modules/home-manager/direnv/` | direnv + nix-direnv + bash setup |
+| `modules/home-manager/t3code/` | T3 Code desktop + `t3` CLI from upstream AppImage; version pinned in `source.json`, bumped by `./update-t3code.sh` |
 
 ### How to extend
 
